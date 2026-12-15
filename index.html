@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B2249">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SPORTACADEMY">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>SPORTACADEMY — Gestión Deportiva</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <style>
+    :root { --sa-primary:#0B2249; --sa-secondary:#153E7E; --sa-accent:#0284C7; --sa-surface:#FFFFFF; --sa-bg:#F4F7FC; --sa-soft:#EFF6FF; --sa-border:#DBE4F0; --sa-text:#0F172A; --sa-muted:#475569; --sa-sidebar-w:258px; --sa-sidebar-col:70px; }
+    body.dark-mode { --sa-surface:#111C30; --sa-bg:#070D19; --sa-soft:#17253D; --sa-border:#243656; --sa-text:#F1F5F9; --sa-muted:#94A3B8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Roboto',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--sa-bg); color:var(--sa-text); font-size:13.5px; overflow-x:hidden; }
+    .hidden { display:none !important; }
+    .auth-wrap { position:fixed; inset:0; background:linear-gradient(135deg,#0B2249 0%,#153E7E 55%,#0284C7 100%); display:flex; align-items:center; justify-content:center; padding:18px; z-index:9000; }
+    .auth-card { width:100%; max-width:410px; background:var(--sa-surface); border-radius:16px; overflow:hidden; box-shadow:0 24px 48px rgba(0,0,0,.45); }
+    .auth-hd { background:#0B2249; color:#fff; padding:24px; text-align:center; border-bottom:3px solid #0284C7; }
+    .auth-hd img { width:72px; height:72px; border-radius:16px; border:2px solid #7DD3FC; margin-bottom:8px; }
+    .auth-bd { padding:24px; display:flex; flex-direction:column; gap:14px; }
+    .app-shell { display:flex; min-height:100vh; width:100%; }
+    .sidebar { width:var(--sa-sidebar-w); background:var(--sa-primary); color:#fff; display:flex; flex-direction:column; transition:width .22s ease, transform .22s ease; flex-shrink:0; z-index:1000; border-right:2px solid var(--sa-accent); }
+    .sidebar.collapsed { width:var(--sa-sidebar-col); }
+    .sidebar.collapsed .nav-label, .sidebar.collapsed .brand-text { display:none; }
+    .sidebar-brand { height:64px; padding:0 14px; display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(255,255,255,.12); }
+    .brand-logo { width:38px; height:38px; border-radius:10px; object-fit:cover; background:#fff; border:2px solid var(--sa-accent); }
+    .brand-text h1 { font-size:15px; font-weight:900; letter-spacing:.5px; }
+    .brand-text span { font-size:11px; color:#7DD3FC; display:block; }
+    .sidebar-nav { flex:1; padding:12px 10px; display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+    .nav-btn { width:100%; background:transparent; border:none; color:rgba(255,255,255,.86); padding:10px 12px; border-radius:10px; display:flex; align-items:center; gap:12px; cursor:pointer; font-family:inherit; font-size:13.5px; font-weight:500; text-align:left; transition:all .15s; }
+    .nav-btn:hover { background:rgba(239,246,255,.14); color:#fff; }
+    .nav-btn.active { background:#EFF6FF; color:var(--sa-primary); font-weight:700; }
+    .nav-btn i { width:20px; text-align:center; font-size:15px; color:#38BDF8; }
+    .nav-btn.active i { color:var(--sa-accent); }
+    .main-area { flex:1; display:flex; flex-direction:column; min-width:0; }
+    .topbar { background:var(--sa-surface); border-bottom:1px solid var(--sa-border); padding:10px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; position:sticky; top:0; z-index:900; }
+    .net-badge { padding:5px 12px; border-radius:999px; font-weight:700; font-size:12px; display:inline-flex; align-items:center; gap:6px; }
+    .net-online { background:#DCFCE7; color:#166534; border:1px solid #22C55E; }
+    .net-offline { background:#FFEDD5; color:#9A3412; border:1px solid #F97316; }
+    .content { padding:18px; max-width:1420px; width:100%; margin:0 auto; }
+    .view-pane { display:none; }
+    .view-pane.active { display:block; }
+    .card { background:var(--sa-surface); border:1px solid var(--sa-border); border-radius:12px; margin-bottom:16px; box-shadow:0 4px 16px rgba(11,34,73,.06); overflow:hidden; }
+    .card-hd { background:linear-gradient(135deg,var(--sa-primary),var(--sa-secondary)); color:#fff; padding:12px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; border-bottom:3px solid var(--sa-accent); }
+    .card-hd h3 { font-size:14.5px; font-weight:700; margin:0; }
+    .card-bd { padding:16px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi-card { background:var(--sa-surface); border:1px solid var(--sa-border); border-top:4px solid var(--sa-accent); border-radius:12px; padding:13px; }
+    .kpi-lbl { font-size:11px; color:var(--sa-muted); font-weight:700; text-transform:uppercase; }
+    .kpi-val { font-size:23px; font-weight:900; margin-top:4px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+    .fg { display:flex; flex-direction:column; gap:4px; }
+    .fg label { font-size:12px; font-weight:700; color:var(--sa-muted); }
+    .fc { width:100%; padding:8px 10px; border:1px solid var(--sa-border); border-radius:8px; background:var(--sa-surface); color:var(--sa-text); font-family:inherit; font-size:13.5px; }
+    .fc[readonly] { background:var(--sa-soft); font-weight:700; cursor:not-allowed; }
+    .btn { padding:8px 14px; border:none; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-family:inherit; }
+    .btn-primary { background:var(--sa-primary); color:#fff; }
+    .btn-accent { background:var(--sa-accent); color:#fff; }
+    .btn-success { background:#16A34A; color:#fff; }
+    .btn-outline { background:transparent; border:1px solid var(--sa-border); color:var(--sa-text); }
+    .btn-sm { padding:5px 10px; font-size:12px; }
+    .imc-verde,.sem-verde { background:#DCFCE7 !important; color:#16A34A !important; border-color:#22C55E !important; font-weight:800; }
+    .imc-naranja { background:#FFEDD5 !important; color:#EA580C !important; border-color:#F97316 !important; font-weight:800; }
+    .imc-rojo,.sem-rojo { background:#FEE2E2 !important; color:#DC2626 !important; border-color:#EF4444 !important; font-weight:800; }
+    table.sa-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+    table.sa-tbl th { background:var(--sa-secondary); color:#fff; padding:8px 6px; text-align:center; white-space:nowrap; }
+    table.sa-tbl td { padding:7px 6px; border-bottom:1px solid var(--sa-border); text-align:center; }
+    .step-ctrl { display:inline-flex; align-items:center; gap:4px; }
+    .step-btn { width:22px; height:22px; border:1px solid var(--sa-border); border-radius:5px; background:var(--sa-soft); color:var(--sa-text); font-weight:900; cursor:pointer; }
+    .wa-split { display:flex; gap:6px; }
+    .wa-split input:first-child { width:64px; text-align:center; font-weight:700; }
+    .checklist { display:grid; grid-template-columns:repeat(auto-fill,minmax(175px,1fr)); gap:6px; max-height:130px; overflow-y:auto; padding:8px; border:1px solid var(--sa-border); border-radius:8px; background:var(--sa-soft); }
+    .toast { position:fixed; bottom:18px; right:18px; background:var(--sa-primary); color:#fff; padding:11px 16px; border-radius:10px; border-left:4px solid var(--sa-accent); z-index:9999; box-shadow:0 10px 25px rgba(0,0,0,.3); display:none; }
+    @media (max-width:820px) { .sidebar { position:fixed; left:0; top:0; bottom:0; transform:translateX(-100%); } .sidebar.open-mobile { transform:translateX(0); } }
+  </style>
+</head>
+<body>
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-hd">
+      <img src="icons/icon-192.png" onerror="this.style.display='none'" alt="SPORTACADEMY">
+      <h2>SPORTACADEMY</h2>
+      <p style="font-size:12px;color:#7DD3FC;margin-top:4px;">Portal Deportivo • PC, Mac, Android & iPhone</p>
+    </div>
+    <form class="auth-bd" onsubmit="SA.login(event)">
+      <div class="fg"><label>Correo autorizado</label><input id="lg_correo" type="email" class="fc" required placeholder="usuario@gmail.com"></div>
+      <div class="fg"><label>PIN de acceso</label><input id="lg_pin" type="password" class="fc" required minlength="6" maxlength="20" placeholder="••••••"></div>
+      <div id="lg_err" style="color:#DC2626;font-size:12.5px;font-weight:700;display:none;"></div>
+      <button id="lg_btn" type="submit" class="btn btn-primary" style="justify-content:center;padding:11px;"><i class="fa-solid fa-right-to-bracket"></i> Ingresar</button>
+    </form>
+  </div>
+</div>
+
+<div id="appShell" class="app-shell hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <img id="clubLogoImg" class="brand-logo" src="icons/icon-192.png" onerror="this.src='https://cdn-icons-png.flaticon.com/512/861/861512.png'" alt="Logo">
+      <div class="brand-text"><h1>SPORTACADEMY</h1><span id="clubNombreSide">Área Chica</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-view="home" onclick="SA.ir('home')"><i class="fa-solid fa-house"></i><span class="nav-label">Home (Resumen)</span></button>
+      <button class="nav-btn" data-view="deportistas" onclick="SA.ir('deportistas')"><i class="fa-solid fa-user-astronaut"></i><span class="nav-label">Deportistas</span></button>
+      <button class="nav-btn" data-view="pesotalla" onclick="SA.ir('pesotalla')"><i class="fa-solid fa-weight-scale"></i><span class="nav-label">Control Peso / Talla</span></button>
+      <button class="nav-btn" data-view="testfisicos" onclick="SA.ir('testfisicos')"><i class="fa-solid fa-stopwatch-20"></i><span class="nav-label">Test Físicos</span></button>
+      <button class="nav-btn" data-view="cualitativo" onclick="SA.ir('cualitativo')"><i class="fa-solid fa-clipboard-list"></i><span class="nav-label">Informe Cualitativo</span></button>
+      <button class="nav-btn" data-view="estadisticas" onclick="SA.ir('estadisticas')"><i class="fa-solid fa-chart-pie"></i><span class="nav-label">Dashboard Estadísticas</span></button>
+      <button class="nav-btn" data-view="asistencias" onclick="SA.ir('asistencias')"><i class="fa-solid fa-calendar-check"></i><span class="nav-label">Dashboard Asistencias</span></button>
+      <button id="navBackups" class="nav-btn hidden" data-view="backups" onclick="SA.ir('backups')"><i class="fa-solid fa-database"></i><span class="nav-label">Copias de Seguridad</span></button>
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="SA.toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <strong id="vistaTitulo" style="font-size:15px;">Resumen Ejecutivo</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span id="netBadge" class="net-badge net-online"><i class="fa-solid fa-wifi"></i> ON LINE</span>
+        <span id="colaOfflineBadge" style="font-size:12px;font-weight:700;color:#EA580C;display:none;"></span>
+        <button id="btnTema" class="btn btn-outline btn-sm" onclick="SA.toggleTema()" title="Modo Luz / Oscuro"><i class="fa-solid fa-moon"></i></button>
+        <span id="userLabel" style="font-size:12px;color:var(--sa-muted);"></span>
+        <button class="btn btn-outline btn-sm" onclick="SA.logout()" title="Salir"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="view-home" class="view-pane active">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-chart-line"></i> Resumen Ejecutivo SPORTACADEMY</h3>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="home_temporada" class="fc" style="width:150px;padding:5px;" onchange="SA.cargarHome()"><option value="">Todas las Temporadas</option></select>
+              <button class="btn btn-accent btn-sm" onclick="SA.descargarHomePDF()"><i class="fa-solid fa-file-pdf"></i> Descargar PDF</button>
+            </div>
+          </div>
+          <div class="card-bd">
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-lbl">Deportistas</div><div class="kpi-val" id="hk_dep">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Equipos</div><div class="kpi-val" id="hk_eq">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Peso / Talla</div><div class="kpi-val" id="hk_pt">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Test Físicos</div><div class="kpi-val" id="hk_tf">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Inasistencias</div><div class="kpi-val" id="hk_as">0</div></div>
+            </div>
+            <div class="grid-2">
+              <div style="overflow-x:auto;"><table class="sa-tbl"><thead><tr><th>Equipo</th><th>Jugadores</th><th>Peso/Talla</th><th>Test Físicos</th><th>Inasist.</th></tr></thead><tbody id="homeTablaEquipos"></tbody></table></div>
+              <div style="min-height:260px;"><canvas id="chartHomeEquipos"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-deportistas" class="view-pane">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-user-astronaut"></i> Formulario de Deportistas</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <datalist id="dlDeportistas"></datalist>
+              <input type="search" id="dep_buscar" list="dlDeportistas" class="fc" style="width:250px;" placeholder="Buscar Nombre o NIF..." onchange="SA.seleccionarDeportistaBusqueda(this.value)">
+              <button class="btn btn-outline btn-sm" style="color:#fff;border-color:#7DD3FC;" onclick="SA.limpiarDeportista()">Nuevo</button>
+              <button class="btn btn-accent btn-sm" onclick="SA.abrirModalInformePdf()"><i class="fa-solid fa-file-pdf"></i> Informe PDF</button>
+            </div>
+          </div>
+          <form class="card-bd" onsubmit="SA.guardarDeportistaForm(event)">
+            <input type="hidden" id="dep_fila" value="">
+            <div class="grid-3">
+              <div class="fg"><label>Código</label><input id="dep_codigo" class="fc" readonly></div>
+              <div class="fg"><label>NIF Jugador * (Clave única máx. 10 dígitos)</label><input id="dep_nif" class="fc" inputmode="numeric" maxlength="10" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"></div>
+              <div class="fg"><label>Equipo *</label><select id="dep_equipo" class="fc" required></select></div>
+              <div class="fg"><label>Nombre *</label><input id="dep_nombre" class="fc" required></div>
+              <div class="fg"><label>Apellidos *</label><input id="dep_apellidos" class="fc" required></div>
+              <div class="fg"><label>Fecha Nacimiento</label><input id="dep_fechaNac" type="date" class="fc"></div>
+              <div class="fg"><label>Posición</label><select id="dep_posicion" class="fc"></select></div>
+              <div class="fg"><label>Dorsal</label><input id="dep_dorsal" type="number" class="fc"></div>
+              <div class="fg"><label>Perfil</label><select id="dep_perfil" class="fc"><option>Derecho</option><option>Izquierdo</option><option>Ambidiestro</option></select></div>
+              <div class="fg"><label>Género</label><select id="dep_genero" class="fc"><option>Masculino</option><option>Femenino</option></select></div>
+              <div class="fg"><label>Entrenador</label><input id="dep_entrenador" class="fc"></div>
+              <div class="fg"><label>Acudiente (Nombre Propio) *</label><input id="dep_acudiente" class="fc" required onblur="this.value=SA.aNombrePropio(this.value)"></div>
+              <div class="fg">
+                <label>Whatsaap (2 prefijo + 10 dígitos) *</label>
+                <div class="wa-split">
+                  <input id="dep_waCod" class="fc" value="57" maxlength="2" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'').slice(0,2)">
+                  <input id="dep_waNum" class="fc" maxlength="10" inputmode="numeric" required oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)">
+                </div>
+              </div>
+              <div class="fg"><label>Correo electrónico *</label><input id="dep_correo" type="email" class="fc" required></div>
+            </div>
+            <div class="grid-2" style="margin-top:16px;align-items:center;">
+              <div style="display:grid;gap:8px;">
+                <strong style="color:var(--sa-accent);">Valoración Integral (1 a 10)</strong>
+                <div class="fg"><label>Técnica: <b id="v_tec">5</b></label><input id="dep_tecnica" type="range" min="1" max="10" value="5" oninput="SA.actualizarRadar()"></div>
+                <div class="fg"><label>Táctica: <b id="v_tac">5</b></label><input id="dep_tactica" type="range" min="1" max="10" value="5" oninput="SA.actualizarRadar()"></div>
+                <div class="fg"><label>Física: <b id="v_fis">5</b></label><input id="dep_fisica" type="range" min="1" max="10" value="5" oninput="SA.actualizarRadar()"></div>
+                <div class="fg"><label>Sicológica: <b id="v_sic">5</b></label><input id="dep_sicologica" type="range" min="1" max="10" value="5" oninput="SA.actualizarRadar()"></div>
+                <div class="fg"><label>Personalidad: <b id="v_per">5</b></label><input id="dep_personalidad" type="range" min="1" max="10" value="5" oninput="SA.actualizarRadar()"></div>
+              </div>
+              <div style="max-width:380px;margin:0 auto;width:100%;"><canvas id="chartRadarDep"></canvas></div>
+            </div>
+            <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Deportista</button>
+              <button type="button" class="btn btn-outline" onclick="SA.limpiarDeportista()">Limpiar</button>
+            </div>
+          </form>
+        </div>
+        <div id="panelInformePdf" class="card hidden">
+          <div class="card-hd"><h3><i class="fa-solid fa-file-pdf"></i> Generar y Enviar Informe PDF</h3></div>
+          <div class="card-bd grid-3">
+            <div class="fg"><label>Desde</label><input id="pdf_desde" type="date" class="fc"></div>
+            <div class="fg"><label>Hasta</label><input id="pdf_hasta" type="date" class="fc"></div>
+            <div class="fg" style="flex-direction:row;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="SA.generarPdfSolo()"><i class="fa-solid fa-download"></i> PDF</button>
+              <button class="btn btn-success btn-sm" onclick="SA.enviarPdfWhatsapp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp</button>
+              <button class="btn btn-accent btn-sm" onclick="SA.enviarPdfCorreo()"><i class="fa-solid fa-envelope"></i> Correo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-pesotalla" class="view-pane">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-weight-scale"></i> Control Peso y Talla</h3>
+            <div style="display:flex;gap:8px;">
+              <select id="pt_temporada" class="fc" style="width:140px;padding:5px;" onchange="SA.renderPesoTalla()"><option value="">Temporada (Todas)</option></select>
+              <button class="btn btn-outline btn-sm" style="color:#fff;" onclick="SA.limpiarPesoTalla()">Nuevo / Limpiar</button>
+            </div>
+          </div>
+          <form class="card-bd" onsubmit="SA.guardarPesoTallaForm(event)">
+            <div class="grid-3">
+              <div class="fg"><label>Código Evaluación</label><input id="pt_codEval" class="fc" readonly></div>
+              <div class="fg"><label>Fecha de Evaluación *</label><input id="pt_fecha" type="date" class="fc" required></div>
+              <div class="fg"><label>Deportista *</label><select id="pt_deportista" class="fc" required onchange="SA.alCambiarDeportistaPT()"></select></div>
+              <div class="fg"><label>Categoría / Equipo</label><input id="pt_categoria" class="fc" readonly></div>
+              <div class="fg"><label>Peso (Kg) *</label><input id="pt_peso" type="number" step="0.1" class="fc" required oninput="SA.recalcularPT()"></div>
+              <div class="fg"><label>Talla (Mt) *</label><input id="pt_talla" type="number" step="0.01" class="fc" required oninput="SA.recalcularPT()"></div>
+              <div class="fg"><label>IMC</label><input id="pt_imc" class="fc" readonly></div>
+              <div class="fg"><label>Clasificación IMC</label><input id="pt_clasif" class="fc" readonly></div>
+              <div class="fg"><label>Percentil Estandar Talla (Mt)</label><input id="pt_percentil" class="fc" readonly></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+              <button type="button" class="btn btn-success" onclick="SA.enviarPTWhatsapp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp Acudiente</button>
+              <button type="button" class="btn btn-accent" onclick="SA.enviarPTCorreo()"><i class="fa-solid fa-envelope"></i> Correo Acudiente</button>
+            </div>
+          </form>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-hd"><h3>Gráfico 1: IMC (Mes y Año)</h3></div><div class="card-bd"><canvas id="chartPTImc"></canvas></div></div>
+          <div class="card"><div class="card-hd"><h3>Gráfico 2: Talla (Mt) vs Percentil Talla (Mt)</h3></div><div class="card-bd"><canvas id="chartPTTalla"></canvas></div></div>
+        </div>
+      </section>
+
+      <section id="view-testfisicos" class="view-pane">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-stopwatch-20"></i> Test Físicos</h3>
+            <select id="tf_temporada" class="fc" style="width:140px;padding:5px;"><option value="">Temporada (Todas)</option></select>
+          </div>
+          <form class="card-bd" onsubmit="SA.guardarTestFisicoForm(event)">
+            <div class="grid-3">
+              <div class="fg"><label>Deportista *</label><select id="tf_deportista" class="fc" required></select></div>
+              <div class="fg"><label>Capacidad *</label><select id="tf_capacidad" class="fc" required onchange="SA.alCambiarCapacidadTF()"></select></div>
+              <div class="fg"><label>Prueba (Test UM) *</label><select id="tf_prueba" class="fc" required></select></div>
+              <div class="fg"><label>Resultado *</label><input id="tf_resultado" type="number" step="0.01" class="fc" required></div>
+              <div class="fg"><label>Fecha de Test *</label><input id="tf_fecha" type="date" class="fc" required></div>
+            </div>
+            <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+              <button type="button" class="btn btn-success" onclick="SA.enviarTFWhatsapp()"><i class="fa-brands fa-whatsapp"></i> WhatsApp Acudiente</button>
+              <button type="button" class="btn btn-accent" onclick="SA.enviarTFCorreo()"><i class="fa-solid fa-envelope"></i> Correo Acudiente</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="view-cualitativo" class="view-pane">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-clipboard-list"></i> Informe Cualitativo</h3>
+            <div style="display:flex;gap:8px;">
+              <select id="ic_temporada" class="fc" style="width:140px;padding:5px;" onchange="SA.renderCualitativo()"><option value="">Temporada (Todas)</option></select>
+              <button class="btn btn-outline btn-sm" style="color:#fff;" onclick="SA.limpiarCualitativo()">Limpiar</button>
+            </div>
+          </div>
+          <form class="card-bd" onsubmit="SA.guardarCualitativoForm(event)">
+            <div class="grid-3">
+              <div class="fg"><label>Deportista *</label><select id="ic_deportista" class="fc" required onchange="SA.alCambiarDeportistaIC()"></select></div>
+              <div class="fg"><label>Equipo</label><input id="ic_equipo" class="fc" readonly></div>
+              <div class="fg"><label>Fecha de Evaluación *</label><input id="ic_fecha" type="date" class="fc" required></div>
+              <div class="fg"><label>Componente a Evaluar *</label><select id="ic_componente" class="fc" required onchange="SA.alCambiarComponenteIC()"></select></div>
+            </div>
+            <div class="fg" style="margin-top:12px;">
+              <label>Aspectos Evaluados (seleccione uno o varios)</label>
+              <div id="ic_aspectosBox" class="checklist"><span style="color:var(--sa-muted);">Seleccione un componente...</span></div>
+            </div>
+            <div class="grid-3" style="margin-top:12px;">
+              <div class="fg"><label>Aspectos Destacados</label><textarea id="ic_destacados" class="fc" rows="3"></textarea></div>
+              <div class="fg"><label>Aspectos a Mejorar</label><textarea id="ic_mejorar" class="fc" rows="3"></textarea></div>
+              <div class="fg"><label>Observaciones</label><textarea id="ic_observaciones" class="fc" rows="3"></textarea></div>
+            </div>
+            <div style="margin-top:14px;"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Guardar Informe Cualitativo</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-hd"><h3>Historial de Informes Cualitativos</h3></div>
+          <div class="card-bd" style="overflow-x:auto;">
+            <table class="sa-tbl"><thead><tr><th>Código</th><th>Fecha</th><th>Deportista</th><th>Equipo</th><th>Componente</th><th>Aspectos</th><th>Destacados</th><th>A Mejorar</th></tr></thead><tbody id="icTablaBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-estadisticas" class="view-pane">
+        <div class="card">
+          <div class="card-hd">
+            <h3><i class="fa-solid fa-chart-pie"></i> Dashboard de Estadísticas de Partidos</h3>
+            <button class="btn btn-outline btn-sm" style="color:#fff;" onclick="SA.limpiarFiltrosEst()">Restablecer</button>
+          </div>
+          <div class="card-bd">
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="fg"><label>Temporada</label><select id="est_temporada" class="fc" onchange="SA.renderEstadisticas()"><option value="">Todas</option><option value="2026">2026</option><option value="2025">2025</option></select></div>
+              <div class="fg"><label>Equipo</label><select id="est_equipo" class="fc" onchange="SA.alCambiarEquipoEst()"><option value="">Todos los Equipos</option></select></div>
+              <div class="fg"><label>Deportista</label><select id="est_deportista" class="fc" onchange="SA.renderEstadisticas()"><option value="">Todos los Deportistas</option></select></div>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card"><div class="kpi-lbl">Convocados</div><div class="kpi-val" id="ek_conv">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Titular</div><div class="kpi-val" id="ek_tit">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Suplente</div><div class="kpi-val" id="ek_sup">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Minutos</div><div class="kpi-val" id="ek_min">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Goles</div><div class="kpi-val" id="ek_gol">0</div></div>
+              <div class="kpi-card"><div class="kpi-lbl">Asistencias</div><div class="kpi-val" id="ek_asi">0</div></div>
+            </div>
+            <div class="grid-2">
+              <div style="min-height:260px;"><canvas id="chartEstGoles"></canvas></div>
+              <div style="overflow-x:auto;max-height:360px;">
+                <table class="sa-tbl"><thead><tr><th>Deportista</th><th>Equipo</th><th>Conv</th><th>Tit</th><th>Min</th><th>Goles</th><th>Asist</th><th>TA</th><th>TR</th></tr></thead><tbody id="estTablaBody"></tbody></table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-asistencias" class="view-pane">
+        <div class="card">
+          <div class="card-hd"><h3><i class="fa-solid fa-calendar-check"></i> Dashboard de Asistencias</h3></div>
+          <div class="card-bd">
+            <div class="grid-3" style="margin-bottom:14px;">
+              <div class="fg"><label>Temporada (Año)</label><select id="as_temporada" class="fc" onchange="SA.renderAsistencias()"></select></div>
+              <div class="fg"><label>Equipo (Tabla Deportistas)</label><select id="as_equipo" class="fc" onchange="SA.alCambiarEquipoAsis()"><option value="">Todos</option></select></div>
+              <div class="fg"><label>Deportistas (Dependiente)</label><select id="as_deportista" class="fc" onchange="SA.renderAsistencias()"><option value="">Todos</option></select></div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="sa-tbl"><thead><tr><th>Equipo</th><th>Deportista</th><th>Ene</th><th>Feb</th><th>Mar</th><th>Abr</th><th>May</th><th>Jun</th><th>Jul</th><th>Ago</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dic</th><th>Total</th></tr></thead><tbody id="asTablaBody"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-backups" class="view-pane">
+        <div class="card">
+          <div class="card-hd"><h3><i class="fa-solid fa-database"></i> Copias de Seguridad SPORTACADEMY (CSV • 8:00 PM • 7 días)</h3></div>
+          <div class="card-bd">
+            <p id="bk_estado" style="margin-bottom:12px;font-weight:600;">Verificando...</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="SA.ejecutarBackupManual()"><i class="fa-solid fa-cloud-arrow-up"></i> Generar Copia CSV Ahora</button>
+              <button id="bk_btnAuto" class="btn btn-accent" onclick="SA.toggleBackup8PM()"><i class="fa-solid fa-clock"></i> Activar Automático 8:00 PM</button>
+              <a id="bk_linkDrive" href="#" target="_blank" class="btn btn-outline"><i class="fa-brands fa-google-drive"></i> Ver Carpeta Drive</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const SA = (function() {
+  const S = { token:'', user:null, dep:null, pt:null, tf:null, ic:null, est:null, asis:null, bk:null, charts:{}, cola:[] };
+  const MESES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
+  const MES_CORTO = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+  function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._tm); t._tm=setTimeout(()=>t.style.display='none',3800); }
+  function aNombrePropio(s) { return String(s||'').trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase()); }
+
+  // Conector dual: usa google.script.run dentro de Apps Script o fetch POST en GitHub Pages
+  function api(action, args) {
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      return new Promise((resolve, reject) => {
+        const params = (args || []).slice();
+        if (S.token && action !== 'iniciarSesion') params.push('ACTK:' + S.token);
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message || e)))[action].apply(google.script.run, params);
+      });
+    }
+    const url = window.SPORTACADEMY_API_URL;
+    if (!url || url.includes('PEGA_AQUI')) return Promise.reject(new Error('Configura tu URL /exec en config.js'));
+    return fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, args: args || [], token: S.token })
+    }).then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error || 'Error servidor'); return j.data; });
+  }
+
+  async function login(e) {
+    e.preventDefault();
+    const btn=document.getElementById('lg_btn'), err=document.getElementById('lg_err');
+    btn.disabled=true; err.style.display='none';
+    try {
+      const r = await api('iniciarSesion', [document.getElementById('lg_correo').value, document.getElementById('lg_pin').value]);
+      S.token = r.token; S.user = r.usuario || { nombre: r.nombre || document.getElementById('lg_correo').value, rol: r.rol };
+      sessionStorage.setItem('SA_SESSION', JSON.stringify({ token: S.token, user: S.user }));
+      iniciarAppAutenticada();
+    } catch (ex) { err.textContent = ex.message; err.style.display = 'block'; } finally { btn.disabled = false; }
+  }
+  function logout() { sessionStorage.removeItem('SA_SESSION'); location.reload(); }
+  function iniciarAppAutenticada() {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    document.getElementById('userLabel').innerHTML = `<i class="fa-solid fa-user-shield"></i> ${(S.user && S.user.nombre) || ''}`;
+    api('apiObtenerEstadoBackup', []).then(b => { if (b && b.esPropietario) document.getElementById('navBackups').classList.remove('hidden'); }).catch(()=>{});
+    cargarHome();
+  }
+
+  function cargarCola() { try { S.cola = JSON.parse(localStorage.getItem('SA_OFFLINE_QUEUE')||'[]'); } catch(_){ S.cola=[]; } actualizarBadgeRed(); }
+  function encolarOffline(action, args) { S.cola.push({action,args,ts:Date.now()}); localStorage.setItem('SA_OFFLINE_QUEUE',JSON.stringify(S.cola)); actualizarBadgeRed(); toast('Guardado OFF-LINE. Se sincronizará al volver internet.'); }
+  async function sincronizarCola() {
+    if (!navigator.onLine || !S.cola.length) return;
+    while (S.cola.length && navigator.onLine) {
+      try { await api(S.cola[0].action, S.cola[0].args); S.cola.shift(); localStorage.setItem('SA_OFFLINE_QUEUE',JSON.stringify(S.cola)); } catch(_){ break; }
+    }
+    actualizarBadgeRed(); if (!S.cola.length) toast('Sincronización OFF-LINE completada.');
+  }
+  function actualizarBadgeRed() {
+    const b=document.getElementById('netBadge'), c=document.getElementById('colaOfflineBadge');
+    b.className = navigator.onLine ? 'net-badge net-online' : 'net-badge net-offline';
+    b.innerHTML = navigator.onLine ? '<i class="fa-solid fa-wifi"></i> ON LINE' : '<i class="fa-solid fa-triangle-exclamation"></i> Trabajando OFF-LINE';
+    c.style.display = S.cola.length ? 'inline' : 'none';
+    if (S.cola.length) c.textContent = `(${S.cola.length} pendiente)`;
+  }
+  window.addEventListener('online', ()=>{ actualizarBadgeRed(); sincronizarCola(); });
+  window.addEventListener('offline', actualizarBadgeRed);
+
+  function toggleTema() { const d=document.body.classList.toggle('dark-mode'); localStorage.setItem('SA_THEME',d?'dark':'light'); document.getElementById('btnTema').innerHTML=d?'<i class="fa-solid fa-sun"></i>':'<i class="fa-solid fa-moon"></i>'; }
+  function toggleSidebar() { const sb=document.getElementById('sidebar'); if (window.innerWidth<=820) sb.classList.toggle('open-mobile'); else sb.classList.toggle('collapsed'); }
+  function ir(v) {
+    document.querySelectorAll('.view-pane').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
+    document.getElementById('view-'+v).classList.add('active');
+    document.getElementById('sidebar').classList.remove('open-mobile');
+    const t={home:'Resumen Ejecutivo',deportistas:'Deportistas',pesotalla:'Control Peso y Talla',testfisicos:'Test Físicos',cualitativo:'Informe Cualitativo',estadisticas:'Dashboard Estadísticas',asistencias:'Dashboard Asistencias',backups:'Copias de Seguridad'};
+    document.getElementById('vistaTitulo').textContent = t[v] || 'SPORTACADEMY';
+    if (v==='home') cargarHome(); if (v==='deportistas') cargarDeportistas(); if (v==='pesotalla') cargarPesoTalla();
+    if (v==='testfisicos') cargarTestFisicos(); if (v==='cualitativo') cargarCualitativo(); if (v==='estadisticas') cargarEstadisticas();
+    if (v==='asistencias') cargarAsistencias(); if (v==='backups') cargarBackups();
+  }
+  function descargarBase64Pdf(b64, nombre) {
+    const bin=atob(b64), arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([arr],{type:'application/pdf'})); a.download=nombre; a.click();
+  }
+
+  async function cargarHome() {
+    try {
+      const r = await api('apiObtenerResumenHome', [document.getElementById('home_temporada').value]);
+      document.getElementById('clubNombreSide').textContent = r.orgNombre || 'Área Chica';
+      const sel = document.getElementById('home_temporada');
+      if (sel.options.length <= 1) r.temporadas.forEach(t => sel.add(new Option(t, t)));
+      document.getElementById('hk_dep').textContent = r.kpis.totalDeportistas;
+      document.getElementById('hk_eq').textContent = r.kpis.totalEquipos;
+      document.getElementById('hk_pt').textContent = r.kpis.evalPesoTalla;
+      document.getElementById('hk_tf').textContent = r.kpis.evalTestFisicos;
+      document.getElementById('hk_as').textContent = r.kpis.totalInasistencias;
+      document.getElementById('homeTablaEquipos').innerHTML = r.resumenEquipos.map(e=>`<tr><td style="text-align:left;"><b>${e.equipo}</b></td><td>${e.deportistas}</td><td>${e.evalPT}</td><td>${e.evalTF}</td><td>${e.inasistencias}</td></tr>`).join('');
+      if (S.charts.home) S.charts.home.destroy();
+      S.charts.home = new Chart(document.getElementById('chartHomeEquipos'), {
+        type:'bar', data:{ labels:r.resumenEquipos.map(e=>e.equipo), datasets:[{label:'Deportistas',data:r.resumenEquipos.map(e=>e.deportistas),backgroundColor:'#0284C7'},{label:'Peso/Talla',data:r.resumenEquipos.map(e=>e.evalPT),backgroundColor:'#153E7E'}] },
+        options:{ responsive:true, plugins:{legend:{position:'bottom'}} }
+      });
+    } catch(e){ toast(e.message); }
+  }
+  async function descargarHomePDF() { toast('Generando PDF...'); const r=await api('apiGenerarResumenHomePDF',[document.getElementById('home_temporada').value]); descargarBase64Pdf(r.base64,r.nombre); }
+
+  async function cargarDeportistas() {
+    if (!S.dep) S.dep = await api('obtenerContextoDeportistas', []);
+    document.getElementById('dep_codigo').value = S.dep.siguienteCodigo;
+    const dl=document.getElementById('dlDeportistas'); dl.innerHTML='';
+    S.dep.deportistas.forEach(d=>{ const o=document.createElement('option'); o.value=`${d.deportista} | NIF: ${d.nif}`; dl.appendChild(o); });
+    const se=document.getElementById('dep_equipo'); se.innerHTML='<option value="">Seleccione...</option>'; S.dep.catalogoEquipos.forEach(e=>se.add(new Option(e.equipo,e.equipo)));
+    const sp=document.getElementById('dep_posicion'); sp.innerHTML='<option value="">Seleccione...</option>'; S.dep.posiciones.forEach(p=>sp.add(new Option(p,p)));
+    actualizarRadar();
+  }
+  function seleccionarDeportistaBusqueda(val) {
+    const d=(S.dep&&S.dep.deportistas||[]).find(x=>`${x.deportista} | NIF: ${x.nif}`===val || x.nif===val.trim());
+    if(!d) return;
+    document.getElementById('dep_fila').value=d.fila; document.getElementById('dep_codigo').value=d.codigo; document.getElementById('dep_nif').value=d.nif;
+    document.getElementById('dep_nombre').value=d.nombre; document.getElementById('dep_apellidos').value=d.apellidos; document.getElementById('dep_equipo').value=d.equipo;
+    document.getElementById('dep_posicion').value=d.posicion; document.getElementById('dep_dorsal').value=d.dorsal; document.getElementById('dep_perfil').value=d.perfil;
+    document.getElementById('dep_genero').value=d.genero; document.getElementById('dep_entrenador').value=d.entrenador; document.getElementById('dep_acudiente').value=d.acudiente||'';
+    const wa=String(d.whatsapp||'').replace(/\D/g,'');
+    document.getElementById('dep_waCod').value=wa.length>=12?wa.slice(0,2):'57'; document.getElementById('dep_waNum').value=wa.length>=12?wa.slice(2,12):wa.slice(0,10);
+    document.getElementById('dep_correo').value=d.correo||'';
+    ['tecnica','tactica','fisica','sicologica','personalidad'].forEach(k=>document.getElementById('dep_'+k).value=d[k]||5);
+    actualizarRadar();
+  }
+  function actualizarRadar() {
+    const vals=['tecnica','tactica','fisica','sicologica','personalidad'].map(k=>Number(document.getElementById('dep_'+k).value)||0);
+    ['v_tec','v_tac','v_fis','v_sic','v_per'].forEach((id,i)=>document.getElementById(id).textContent=vals[i]);
+    if(S.charts.radar){ S.charts.radar.data.datasets[0].data=vals; S.charts.radar.update(); return; }
+    S.charts.radar=new Chart(document.getElementById('chartRadarDep'),{ type:'radar', data:{labels:['Técnica','Táctica','Física','Sicológica','Personalidad'],datasets:[{data:vals,backgroundColor:'rgba(2,132,199,.28)',borderColor:'#0284C7',pointBackgroundColor:'#0B2249',pointRadius:5}]}, options:{scales:{r:{min:0,max:10,ticks:{stepSize:2}}},plugins:{legend:{display:false}}} });
+  }
+  function limpiarDeportista() {
+    ['dep_fila','dep_buscar','dep_nif','dep_nombre','dep_apellidos','dep_fechaNac','dep_dorsal','dep_entrenador','dep_acudiente','dep_waNum','dep_correo'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('dep_waCod').value='57'; if(S.dep) document.getElementById('dep_codigo').value=S.dep.siguienteCodigo; actualizarRadar();
+  }
+  async function guardarDeportistaForm(e) {
+    e.preventDefault();
+    const p={ modoEdicion:!!document.getElementById('dep_fila').value, filaOriginal:document.getElementById('dep_fila').value, codigo:document.getElementById('dep_codigo').value, nif:document.getElementById('dep_nif').value, nombre:document.getElementById('dep_nombre').value, apellidos:document.getElementById('dep_apellidos').value, equipo:document.getElementById('dep_equipo').value, fechaNac:document.getElementById('dep_fechaNac').value, posicion:document.getElementById('dep_posicion').value, dorsal:document.getElementById('dep_dorsal').value, perfil:document.getElementById('dep_perfil').value, genero:document.getElementById('dep_genero').value, entrenador:document.getElementById('dep_entrenador').value, acudiente:aNombrePropio(document.getElementById('dep_acudiente').value), waCodigo:document.getElementById('dep_waCod').value, waNumero:document.getElementById('dep_waNum').value, correo:document.getElementById('dep_correo').value, tecnica:document.getElementById('dep_tecnica').value, tactica:document.getElementById('dep_tactica').value, fisica:document.getElementById('dep_fisica').value, sicologica:document.getElementById('dep_sicologica').value, personalidad:document.getElementById('dep_personalidad').value };
+    if(!navigator.onLine){ encolarOffline('guardarDeportista',[p]); return; }
+    try { const r=await api('guardarDeportista',[p]); S.dep=r.contexto; cargarDeportistas(); toast(r.mensaje); } catch(ex){ toast(ex.message); }
+  }
+  function abrirModalInformePdf() { if(!document.getElementById('dep_fila').value){toast('Seleccione un deportista.');return;} document.getElementById('panelInformePdf').classList.toggle('hidden'); }
+  async function generarPdfSolo() { toast('Generando PDF...'); const r=await api('generarInformeJugadorPDF',[document.getElementById('dep_fila').value,document.getElementById('pdf_desde').value,document.getElementById('pdf_hasta').value]); descargarBase64Pdf(r.base64,r.nombre); toast(r.mensaje); }
+  async function enviarPdfWhatsapp() { const wa=(document.getElementById('dep_waCod').value||'57')+document.getElementById('dep_waNum').value; if(wa.length!==12){toast('WhatsApp inválido.');return;} const r=await api('generarInformeJugadorPDF',[document.getElementById('dep_fila').value,document.getElementById('pdf_desde').value,document.getElementById('pdf_hasta').value]); window.open(`https://wa.me/${wa}?text=${encodeURIComponent(`Hola ${document.getElementById('dep_acudiente').value}, Informe PDF de ${document.getElementById('dep_nombre').value}: ${r.url}`)}`,'_blank'); }
+  async function enviarPdfCorreo() { try{ const r=await api('enviarInformeJugadorCorreo',[document.getElementById('dep_fila').value,document.getElementById('pdf_desde').value,document.getElementById('pdf_hasta').value]); toast(r.mensaje); }catch(ex){toast(ex.message);} }
+
+  async function cargarPesoTalla() {
+    S.pt=await api('obtenerContextoPesoTalla',[]);
+    const sd=document.getElementById('pt_deportista'); sd.innerHTML='<option value=""></option>'; S.pt.deportistas.forEach(d=>sd.add(new Option(d.deportista,d.deportista)));
+    const st=document.getElementById('pt_temporada'); st.innerHTML='<option value="">Temporada (Todas)</option>';
+    [...new Set(S.pt.historial.map(h=>(h.fecha.match(/\d{4}/)||[''])[0]).filter(Boolean))].sort().reverse().forEach(a=>st.add(new Option(a,a)));
+    renderPesoTalla();
+  }
+  function limpiarPesoTalla() { ['pt_codEval','pt_fecha','pt_deportista','pt_categoria','pt_peso','pt_talla','pt_imc','pt_clasif','pt_percentil'].forEach(id=>{const el=document.getElementById(id);el.value='';el.className='fc';}); }
+  function alCambiarDeportistaPT() { const d=(S.pt.deportistas||[]).find(x=>x.deportista===document.getElementById('pt_deportista').value); document.getElementById('pt_categoria').value=d?d.equipo:''; recalcularPT(); renderPesoTalla(); }
+  function recalcularPT() {
+    const peso=parseFloat(document.getElementById('pt_peso').value)||0, talla=parseFloat(document.getElementById('pt_talla').value)||0;
+    const d=(S.pt&&S.pt.deportistas||[]).find(x=>x.deportista===document.getElementById('pt_deportista').value);
+    const imc=(peso>0&&talla>0)?Number((peso/(talla*talla)).toFixed(2)):0;
+    let clasif='',cls='fc';
+    if(imc>0){ if(imc>40){clasif='Obeso(a) Tipo III';cls+=' imc-rojo';} else if(imc>35){clasif='Obeso(a) Tipo II';cls+=' imc-rojo';} else if(imc>30){clasif='Obeso(a) Tipo I';cls+=' imc-rojo';} else if(imc>25){clasif='Sobrepeso';cls+=' imc-naranja';} else if(imc>18.5){clasif='Normopeso';cls+=' imc-verde';} else{clasif='Bajopeso';cls+=' imc-rojo';} }
+    document.getElementById('pt_imc').value=imc||''; const elC=document.getElementById('pt_clasif'); elC.value=clasif; elC.className=cls;
+    let perc=0;
+    if(d&&d.fechaNac){ const m=d.fechaNac.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); const fn=m?new Date(m[3],m[2]-1,m[1]):new Date(d.fechaNac); if(!isNaN(fn.getTime())) perc=Number((((Date.now()-fn.getTime())/31557600000*6+77)/100).toFixed(2)); }
+    const elP=document.getElementById('pt_percentil'); elP.value=perc>0?perc.toFixed(2):''; elP.className='fc'+(perc>0&&talla>0?(talla>=perc?' sem-verde':' sem-rojo'):'');
+  }
+  function renderPesoTalla() {
+    if(!S.pt) return;
+    const nom=document.getElementById('pt_deportista').value, temp=document.getElementById('pt_temporada').value;
+    const datos=S.pt.historial.filter(h=>(!nom||h.deportista===nom)&&(!temp||h.fecha.includes(temp))).slice().reverse();
+    const lblMes=datos.map(d=>{const p=d.fecha.split('/');return p.length===3?`${MES_CORTO[Number(p[1])-1]||p[1]} ${p[2]}`:d.fecha;});
+    if(S.charts.ptImc) S.charts.ptImc.destroy();
+    S.charts.ptImc=new Chart(document.getElementById('chartPTImc'),{type:'line',data:{labels:lblMes,datasets:[{label:'IMC',data:datos.map(d=>d.imc),borderColor:'#0284C7',backgroundColor:'rgba(2,132,199,.15)',tension:0.4,pointRadius:5,fill:true}]}});
+    if(S.charts.ptTalla) S.charts.ptTalla.destroy();
+    S.charts.ptTalla=new Chart(document.getElementById('chartPTTalla'),{type:'bar',data:{labels:datos.map(d=>d.fecha),datasets:[{label:'Talla (Mt)',data:datos.map(d=>d.talla),backgroundColor:'#0B2249'},{label:'Percentil Talla (Mt)',data:datos.map(d=>d.percentilTalla),backgroundColor:'#0284C7'}]},options:{scales:{x:{stacked:true},y:{stacked:true}}}});
+  }
+  async function guardarPesoTallaForm(e) {
+    e.preventDefault();
+    const nom=document.getElementById('pt_deportista').value, dep=(S.pt.deportistas||[]).find(d=>d.deportista===nom)||{};
+    const f={codEval:document.getElementById('pt_codEval').value,fecha:document.getElementById('pt_fecha').value,deportista:nom,categoria:document.getElementById('pt_categoria').value,peso:document.getElementById('pt_peso').value,talla:document.getElementById('pt_talla').value,imc:document.getElementById('pt_imc').value,clasificacionIMC:document.getElementById('pt_clasif').value,percentilTalla:document.getElementById('pt_percentil').value,fechaNac:dep.fechaNac||''};
+    if(!navigator.onLine){encolarOffline('guardarPesoTalla',[f]);return;}
+    const r=await api('guardarPesoTalla',[f]); S.pt=r.contexto; renderPesoTalla(); toast(r.mensaje);
+  }
+  function datosEnvioPT() {
+    const nom=document.getElementById('pt_deportista').value, dep=(S.pt.deportistas||[]).find(d=>d.deportista===nom)||{}, prev=(S.pt.historial||[]).find(h=>h.deportista===nom);
+    const peso=parseFloat(document.getElementById('pt_peso').value)||0, talla=parseFloat(document.getElementById('pt_talla').value)||0;
+    return {deportista:nom,categoria:dep.equipo||'',acudiente:dep.acudiente||'Acudiente',whatsapp:dep.whatsapp||'',correo:dep.correo||'',orgNombre:S.pt.orgNombre,fecha:document.getElementById('pt_fecha').value,peso,talla,imc:document.getElementById('pt_imc').value,clasificacionIMC:document.getElementById('pt_clasif').value,percentilTalla:document.getElementById('pt_percentil').value,comparativo:prev?{fecha:prev.fecha,peso:prev.peso,talla:prev.talla,imc:prev.imc,diffPeso:(peso-prev.peso).toFixed(1),diffTalla:(talla-prev.talla).toFixed(2)}:null};
+  }
+  function enviarPTWhatsapp() { const d=datosEnvioPT(); if(!d.whatsapp){toast('Sin WhatsApp.');return;} const comp=d.comparativo?`\nAnterior (${d.comparativo.fecha}): Peso ${d.comparativo.peso}Kg (${d.comparativo.diffPeso}Kg), Talla ${d.comparativo.talla}Mt.`:''; window.open(`https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`Hola ${d.acudiente}, Control Peso/Talla ${d.deportista} (${d.fecha}): Peso ${d.peso}Kg, Talla ${d.talla}Mt, IMC ${d.imc} (${d.clasificacionIMC}), Percentil ${d.percentilTalla}Mt.${comp}`)}`,'_blank'); }
+  async function enviarPTCorreo() { try{const r=await api('enviarEvaluacionPesoTallaCorreo',[datosEnvioPT()]);toast(r.mensaje);}catch(e){toast(e.message);} }
+
+  async function cargarTestFisicos() {
+    S.tf=await api('obtenerContextoTestFisicos',[]);
+    const sd=document.getElementById('tf_deportista'); sd.innerHTML='<option value="">Seleccione...</option>'; S.tf.deportistas.forEach(d=>sd.add(new Option(d.deportista,d.deportista)));
+    const sc=document.getElementById('tf_capacidad'); sc.innerHTML='<option value="">Seleccione...</option>'; S.tf.ordenCapacidades.forEach(c=>sc.add(new Option(c,c)));
+  }
+  function alCambiarCapacidadTF() { const sp=document.getElementById('tf_prueba'); sp.innerHTML='<option value="">Seleccione...</option>'; ((S.tf&&S.tf.capacidades[document.getElementById('tf_capacidad').value])||[]).forEach(p=>sp.add(new Option(p,p))); }
+  async function guardarTestFisicoForm(e) {
+    e.preventDefault();
+    const nom=document.getElementById('tf_deportista').value, dep=(S.tf.deportistas||[]).find(d=>d.deportista===nom)||{};
+    const f={deportista:nom,equipo:dep.equipo||'',capacidad:document.getElementById('tf_capacidad').value,testUM:document.getElementById('tf_prueba').value,resultado:document.getElementById('tf_resultado').value,fechaTest:document.getElementById('tf_fecha').value};
+    if(!navigator.onLine){encolarOffline('guardarTestFisico',[f]);return;}
+    const r=await api('guardarTestFisico',[f]); S.tf=r.contexto; toast(r.mensaje);
+  }
+  function datosEnvioTF() {
+    const nom=document.getElementById('tf_deportista').value, pru=document.getElementById('tf_prueba').value, dep=(S.tf.deportistas||[]).find(d=>d.deportista===nom)||{}, prev=(S.tf.historicos||[]).find(h=>h.deportista===nom&&h.testUM===pru);
+    const res=parseFloat(document.getElementById('tf_resultado').value)||0;
+    return {deportista:nom,equipo:dep.equipo||'',acudiente:dep.acudiente||'Acudiente',whatsapp:dep.whatsapp||'',correo:dep.correo||'',orgNombre:S.tf.orgNombre,capacidad:document.getElementById('tf_capacidad').value,testUM:pru,resultado:res,fechaTest:document.getElementById('tf_fecha').value,comparativo:prev?{fecha:prev.fechaTest,resultado:prev.resultado,diferencia:(res-prev.resultado).toFixed(2)}:null};
+  }
+  function enviarTFWhatsapp() { const d=datosEnvioTF(); if(!d.whatsapp){toast('Sin WhatsApp.');return;} const comp=d.comparativo?`\nAnterior (${d.comparativo.fecha}): ${d.comparativo.resultado} (Dif: ${d.comparativo.diferencia}).`:''; window.open(`https://wa.me/${d.whatsapp}?text=${encodeURIComponent(`Hola ${d.acudiente}, Test Físico ${d.deportista}: ${d.testUM} = ${d.resultado} (${d.fechaTest}).${comp}`)}`,'_blank'); }
+  async function enviarTFCorreo() { try{const r=await api('enviarEvaluacionTestFisicoCorreo',[datosEnvioTF()]);toast(r.mensaje);}catch(e){toast(e.message);} }
+
+  async function cargarCualitativo() {
+    S.ic=await api('obtenerContextoInformeCualitativo',[]);
+    const sd=document.getElementById('ic_deportista'); sd.innerHTML='<option value="">Seleccione...</option>'; S.ic.deportistas.forEach(d=>sd.add(new Option(d.deportista,d.deportista)));
+    const sc=document.getElementById('ic_componente'); sc.innerHTML='<option value="">Seleccione...</option>'; S.ic.ordenComponentes.forEach(c=>sc.add(new Option(c.replace(/_/g,' '),c)));
+    const st=document.getElementById('ic_temporada'); st.innerHTML='<option value="">Temporada (Todas)</option>';
+    [...new Set(S.ic.historial.map(h=>(h.fecha.match(/\d{4}/)||[''])[0]).filter(Boolean))].sort().reverse().forEach(a=>st.add(new Option(a,a)));
+    renderCualitativo();
+  }
+  function alCambiarDeportistaIC() { const d=(S.ic.deportistas||[]).find(x=>x.deportista===document.getElementById('ic_deportista').value); document.getElementById('ic_equipo').value=d?d.equipo:''; renderCualitativo(); }
+  function alCambiarComponenteIC() { const lista=(S.ic&&S.ic.componentesMap[document.getElementById('ic_componente').value])||[]; document.getElementById('ic_aspectosBox').innerHTML=lista.length?lista.map(a=>`<label style="display:flex;gap:6px;align-items:center;font-size:12px;"><input type="checkbox" class="ic-chk" value="${a}"> ${a}</label>`).join(''):'<span style="color:var(--sa-muted);">Sin aspectos</span>'; }
+  function limpiarCualitativo() { ['ic_deportista','ic_equipo','ic_fecha','ic_componente','ic_destacados','ic_mejorar','ic_observaciones'].forEach(id=>document.getElementById(id).value=''); document.getElementById('ic_aspectosBox').innerHTML='<span style="color:var(--sa-muted);">Seleccione un componente...</span>'; }
+  async function guardarCualitativoForm(e) {
+    e.preventDefault();
+    const f={deportista:document.getElementById('ic_deportista').value,equipo:document.getElementById('ic_equipo').value,fecha:document.getElementById('ic_fecha').value,componente:document.getElementById('ic_componente').value,aspecto:Array.from(document.querySelectorAll('.ic-chk:checked')).map(c=>c.value).join(', '),destacados:document.getElementById('ic_destacados').value,mejorar:document.getElementById('ic_mejorar').value,observaciones:document.getElementById('ic_observaciones').value};
+    if(!navigator.onLine){encolarOffline('guardarInformeCualitativo',[f]);return;}
+    const r=await api('guardarInformeCualitativo',[f]); S.ic=r.contexto; renderCualitativo(); toast(r.mensaje||'Guardado');
+  }
+  function renderCualitativo() {
+    if(!S.ic) return;
+    const nom=document.getElementById('ic_deportista').value, temp=document.getElementById('ic_temporada').value;
+    document.getElementById('icTablaBody').innerHTML=S.ic.historial.filter(h=>(!nom||h.deportista===nom)&&(!temp||h.fecha.includes(temp))).map(h=>`<tr><td>${h.codEval}</td><td>${h.fecha}</td><td style="text-align:left;"><b>${h.deportista}</b></td><td>${h.equipo}</td><td>${h.componente}</td><td style="text-align:left;">${h.aspecto}</td><td style="text-align:left;">${h.destacados}</td><td style="text-align:left;">${h.mejorar}</td></tr>`).join('');
+  }
+
+  async function cargarEstadisticas() {
+    S.est=await api('obtenerDatosDashboardEstadisticas',[]);
+    const se=document.getElementById('est_equipo'); se.innerHTML='<option value="">Todos los Equipos</option>'; S.est.equipos.forEach(e=>se.add(new Option(e,e)));
+    alCambiarEquipoEst();
+  }
+  function alCambiarEquipoEst() { const eq=document.getElementById('est_equipo').value; const sd=document.getElementById('est_deportista'); sd.innerHTML='<option value="">Todos los Deportistas</option>'; (S.est.deportistas||[]).filter(d=>!eq||d.equipo===eq).forEach(d=>sd.add(new Option(d.deportista,d.deportista))); renderEstadisticas(); }
+  function limpiarFiltrosEst() { document.getElementById('est_temporada').value=''; document.getElementById('est_equipo').value=''; alCambiarEquipoEst(); }
+  function renderEstadisticas() {
+    if(!S.est) return;
+    const eq=document.getElementById('est_equipo').value, dep=document.getElementById('est_deportista').value;
+    const rows=S.est.estadisticas.filter(r=>(!eq||r.equipo===eq)&&(!dep||r.deportista===dep));
+    const sum=k=>rows.reduce((a,x)=>a+(Number(x[k])||0),0);
+    document.getElementById('ek_conv').textContent=sum('conv'); document.getElementById('ek_tit').textContent=sum('tit'); document.getElementById('ek_sup').textContent=sum('supl');
+    document.getElementById('ek_min').textContent=sum('min'); document.getElementById('ek_gol').textContent=sum('goles'); document.getElementById('ek_asi').textContent=sum('asist');
+    document.getElementById('estTablaBody').innerHTML=rows.map(r=>`<tr><td style="text-align:left;"><b>${r.deportista}</b></td><td>${r.equipo}</td><td>${r.conv}</td><td>${r.tit}</td><td>${r.min}</td><td><b>${r.goles}</b></td><td>${r.asist}</td><td>${r.tam}</td><td>${r.troj}</td></tr>`).join('');
+    const top=rows.slice().sort((a,b)=>b.goles-a.goles).slice(0,10);
+    if(S.charts.est) S.charts.est.destroy();
+    S.charts.est=new Chart(document.getElementById('chartEstGoles'),{type:'bar',data:{labels:top.map(x=>x.deportista),datasets:[{label:'Goles',data:top.map(x=>x.goles),backgroundColor:'#0284C7'},{label:'Asistencias',data:top.map(x=>x.asist),backgroundColor:'#0B2249'}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+  }
+
+  async function cargarAsistencias() {
+    S.asis=await api('obtenerDatosDashboardAsistencias',[]);
+    const st=document.getElementById('as_temporada'); st.innerHTML=''; [2026,2025,2024].forEach(a=>st.add(new Option(a,a)));
+    const se=document.getElementById('as_equipo'); se.innerHTML='<option value="">Todos</option>'; [...new Set((S.asis.deportistas||[]).map(d=>d.equipo).filter(Boolean))].sort().forEach(e=>se.add(new Option(e,e)));
+    alCambiarEquipoAsis();
+  }
+  function alCambiarEquipoAsis() { const eq=document.getElementById('as_equipo').value; const sd=document.getElementById('as_deportista'); sd.innerHTML='<option value="">Todos</option>'; (S.asis.deportistas||[]).filter(d=>!eq||d.equipo===eq).forEach(d=>sd.add(new Option(d.deportista,d.deportista))); renderAsistencias(); }
+  function renderAsistencias() {
+    if(!S.asis) return;
+    const eq=document.getElementById('as_equipo').value, dep=document.getElementById('as_deportista').value;
+    document.getElementById('asTablaBody').innerHTML=S.asis.asistencias.filter(a=>(!eq||a.equipo===eq)&&(!dep||a.deportista===dep)).map(a=>{
+      const tds=MESES.map((m,i)=>`<td><div class="step-ctrl"><button class="step-btn" onclick="SA.stepAsis(${a.fila},${i},-1)">-</button><span id="as_${a.fila}_${i}">${a.meses[m]||0}</span><button class="step-btn" onclick="SA.stepAsis(${a.fila},${i},1)">+</button></div></td>`).join('');
+      return `<tr><td style="text-align:left;">${a.equipo}</td><td style="text-align:left;"><b>${a.deportista}</b></td>${tds}<td id="as_tot_${a.fila}"><b>${a.totalInasistencia}</b></td></tr>`;
+    }).join('');
+  }
+  async function stepAsis(fila, idx, delta) {
+    const sp=document.getElementById(`as_${fila}_${idx}`), n=Math.max(0,(Number(sp.textContent)||0)+delta);
+    sp.textContent=n;
+    if(!navigator.onLine){encolarOffline('actualizarInasistenciaMensual',[fila,idx,n]);return;}
+    const r=await api('actualizarInasistenciaMensual',[fila,idx,n]);
+    document.getElementById(`as_tot_${fila}`).innerHTML=`<b>${r.nuevoTotal}</b>`;
+  }
+
+  async function cargarBackups() {
+    S.bk=await api('apiObtenerEstadoBackup',[]);
+    document.getElementById('bk_linkDrive').href=S.bk.carpetaUrl;
+    document.getElementById('bk_estado').textContent=(S.bk.triggerActivo?'✅ Automático 8:00 PM activo':'⏸ Automático inactivo')+(S.bk.ultimo?` · Último: ${S.bk.ultimo.fecha}`:'');
+    document.getElementById('bk_btnAuto').textContent=S.bk.triggerActivo?'Desactivar 8:00 PM':'Activar Automático 8:00 PM';
+  }
+  async function ejecutarBackupManual() { toast('Generando CSV...'); const r=await api('apiEjecutarBackupManual',[]); toast(r.mensaje); cargarBackups(); }
+  async function toggleBackup8PM() { await api('apiConfigurarTriggerBackup8PM',[!(S.bk&&S.bk.triggerActivo)]); toast('Actualizado.'); cargarBackups(); }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    if (localStorage.getItem('SA_THEME')==='dark') toggleTema();
+    cargarCola();
+    if (window.__GAS_BOOT__ && window.__GAS_BOOT__.autorizado) {
+      S.token = window.__GAS_BOOT__.token || ''; S.user = window.__GAS_BOOT__.usuario;
+      iniciarAppAutenticada();
+    } else {
+      try { const sv=JSON.parse(sessionStorage.getItem('SA_SESSION')||'null'); if(sv&&sv.token){S.token=sv.token;S.user=sv.user;iniciarAppAutenticada();} } catch(_){}
+    }
+    setInterval(()=>{ if(navigator.onLine&&S.cola.length) sincronizarCola(); }, 90000);
+  });
+
+  return { login,logout,ir,toggleSidebar,toggleTema,aNombrePropio,cargarHome,descargarHomePDF,seleccionarDeportistaBusqueda,actualizarRadar,limpiarDeportista,guardarDeportistaForm,abrirModalInformePdf,generarPdfSolo,enviarPdfWhatsapp,enviarPdfCorreo,limpiarPesoTalla,alCambiarDeportistaPT,recalcularPT,renderPesoTalla,guardarPesoTallaForm,enviarPTWhatsapp,enviarPTCorreo,alCambiarCapacidadTF,guardarTestFisicoForm,enviarTFWhatsapp,enviarTFCorreo,alCambiarDeportistaIC,alCambiarComponenteIC,limpiarCualitativo,guardarCualitativoForm,renderCualitativo,alCambiarEquipoEst,limpiarFiltrosEst,renderEstadisticas,alCambiarEquipoAsis,renderAsistencias,stepAsis,ejecutarBackupManual,toggleBackup8PM };
+})();
+</script>
+</body>
+</html>
