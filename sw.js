@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sportacademy-v4.0';
+const CACHE_NAME = 'sportacademy-v4.1';
 const ASSETS = ['./', './index.html', './config.js', './manifest.json'];
 
 self.addEventListener('install', e => {
