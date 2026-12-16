@@ -1,7 +1,7 @@
 {
   "name": "SPORTACADEMY — Gestión Deportiva",
   "short_name": "SPORTACADEMY",
-  "description": "Sistema integral de gestión deportiva, control antropométrico, test físicos, informes PDF y asistencias.",
+  "description": "Sistema integral de gestión deportiva, control antropométrico, test físicos, informes PDF, configuración y seguridad.",
   "lang": "es-CO",
   "start_url": "./index.html",
   "scope": "./",
